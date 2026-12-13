@@ -69,7 +69,7 @@ export const design = {
   id: 'birthday-adeline',
   textAnim,
   cover: {
-    upperAccent: { art: cutouts, crop: atlas.flowers },
+    upperAccent: { art: cutouts, crop: atlas.coverAccent },
     art: surfaces,
     crop: atlas.backdrop,
     grain: surfaces,

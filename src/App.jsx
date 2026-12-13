@@ -1,8 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal, preload } from 'react-dom'
 import { Envelope } from './components/Envelope.jsx'
 import { Diorama } from './components/Diorama.jsx'
-import { PaperCutoutFilter } from './components/PaperCutoutFilter.jsx'
 import { usePaperFold } from './lib/usePaperFold.js'
 import { useBackgroundAudio } from './lib/useBackgroundAudio.js'
 import { useProtection } from './lib/security.js'
@@ -268,7 +267,6 @@ function RsvpSection({ visible, copy, guest, remoteRecord, defaultGuest, modalOp
 
 export function App() {
   useProtection()
-  const paperFilterId = `paper-cutline-${useId()}`
   preload(design.cover.art, { as: 'image' })
   preload(design.cover.grain, { as: 'image' })
 
@@ -313,10 +311,8 @@ export function App() {
       ref={stageRef}
       data-fold="closed"
       data-modal-open={modalOpen ? 'true' : undefined}
-      style={{ '--paper-outline-filter': `url("#${paperFilterId}")` }}
     >
-      <PaperCutoutFilter id={paperFilterId} />
-      <audio ref={bgm.audioRef} src={music.src} loop preload="auto" playsInline aria-hidden="true" />
+      <audio ref={bgm.audioRef} src={music.src} loop preload="metadata" playsInline aria-hidden="true" />
       <div className="preview-ambient" style={atlasStyle(design.backdrop.art, design.backdrop.crop)} />
       <Diorama design={design} content={content} open={opened} backRef={backRef} floorRef={floorRef} />
       <Envelope config={design.cover} content={content.envelope} guestName={guest.name} />
