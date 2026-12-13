@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-const DEFAULT_SITE_URL = 'https://birthday-adeline.vercel.app'
+const DEFAULT_SITE_URL = 'https://birthday-adeline.riungin.my.id'
 
 function resolveSiteUrl() {
   const custom = process.env.VITE_SITE_URL?.trim()

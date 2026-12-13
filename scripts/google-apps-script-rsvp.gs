@@ -1,13 +1,14 @@
 /**
  * GOOGLE APPS SCRIPT DATABASE - SWEET SEVENTEEN ADELINE KHANSA
  * ------------------------------------------------------------------
- * Terintegrasi dengan link undangan: https://birthday-adeline.vercel.app/
- * Struktur Sheet "Daftar Tamu" (5 kolom):
+ * Spreadsheet: https://docs.google.com/spreadsheets/d/1B1c0WJ2UDS-XYFqfyqYzZX6JeBHhAaDegT6QA3h7zfc/edit?usp=sharing
+ * Website Undangan: https://birthday-adeline.riungin.my.id/
+ *
+ * Struktur Sheet "Daftar Tamu" (4 kolom, tanpa Pax):
  *   1. Nama               (Nama tamu undangan)
  *   2. Link               (Link undangan personal ?to=Nama&uid=Kode)
  *   3. Kehadiran          (Hadir / Tidak Hadir)
- *   4. Pax                (Jumlah tamu yang hadir, misal: 1 Pax, 2 Pax, 3 Pax, 4+ Pax, atau -)
- *   5. Waktu Konfirmasi   (Timestamp saat tamu mengirim konfirmasi)
+ *   4. Waktu Konfirmasi   (Timestamp saat tamu mengirim konfirmasi)
  *
  * Fitur:
  * - Generate Link bekerja di tab aktif maupun tab "Daftar Tamu", tanpa kolom UID terpisah.
@@ -15,8 +16,11 @@
  *   mendukung pencocokan tepat & cek status lintas perangkat tanpa menambah kolom baru.
  */
 
+// ID Google Spreadsheet tujuan (bekerja baik sebagai script terikat sheet maupun standalone)
+const SPREADSHEET_ID = "1B1c0WJ2UDS-XYFqfyqYzZX6JeBHhAaDegT6QA3h7zfc";
+
 // URL website undangan resmi (tanpa garis miring di akhir)
-const BASE_URL_UNDANGAN = "https://birthday-adeline.vercel.app";
+const BASE_URL_UNDANGAN = "https://birthday-adeline.riungin.my.id";
 
 const SHEET_NAME = "Daftar Tamu";
 
@@ -24,9 +28,15 @@ const DEFAULT_HEADERS = [
   "Nama",
   "Link",
   "Kehadiran",
-  "Pax",
   "Waktu Konfirmasi"
 ];
+
+/**
+ * Ambil objek Spreadsheet aktif atau fallback ke SPREADSHEET_ID
+ */
+function getSpreadsheet() {
+  return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SPREADSHEET_ID);
+}
 
 /**
  * Generator kode unik pendek untuk parameter &uid= di link undangan
@@ -75,7 +85,7 @@ function onOpen() {
  * Mengambil sheet target untuk Web App (doGet/doPost) maupun Menu UI
  */
 function getTargetSheet(preferActiveForUi) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   if (preferActiveForUi) {
     const active = ss.getActiveSheet();
     if (active) return active;
@@ -93,11 +103,11 @@ function looksLikeHeaderRow(rowValues) {
   const joined = rowValues
     .map(function (v) { return String(v || "").trim().toLowerCase(); })
     .join(" | ");
-  return /\b(nama|name|tamu|guest|link|url|kehadiran|hadir|status|pax|jumlah|notes|catatan|waktu|time)\b/.test(joined);
+  return /\b(nama|name|tamu|guest|link|url|kehadiran|hadir|status|waktu|time)\b/.test(joined);
 }
 
 /**
- * Terapkan styling header 5 kolom (nuansa Black & Silver)
+ * Terapkan styling header (nuansa Black & Silver)
  */
 function styleHeaderRow(sheet, colCount) {
   sheet.getRange(1, 1, 1, colCount)
@@ -108,10 +118,10 @@ function styleHeaderRow(sheet, colCount) {
 }
 
 /**
- * Menyiapkan header 5 kolom pada sheet aktif (Nama, Link, Kehadiran, Pax, Waktu Konfirmasi)
+ * Menyiapkan header 4 kolom pada sheet aktif (Nama, Link, Kehadiran, Waktu Konfirmasi)
  */
 function setupSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   const sheet = getTargetSheet(true);
 
   if (sheet.getName() !== SHEET_NAME && !ss.getSheetByName(SHEET_NAME)) {
@@ -139,7 +149,6 @@ function setupSheet() {
           if (target === "nama") return h.includes("nama") || h === "name" || h.includes("tamu");
           if (target === "link") return h.includes("link") || h.includes("url");
           if (target === "kehadiran") return h.includes("hadir") || h.includes("kehadiran") || h.includes("status");
-          if (target === "pax") return h.includes("pax") || h.includes("jumlah") || h.includes("note") || h.includes("catatan");
           if (target.includes("waktu")) return h.includes("waktu") || h.includes("time") || h.includes("tanggal");
           return false;
         });
@@ -158,12 +167,12 @@ function setupSheet() {
 
   try {
     const ui = SpreadsheetApp.getUi();
-    if (ui) ui.alert("Header Sheet '" + sheet.getName() + "' siap digunakan (Nama, Link, Kehadiran, Pax, Waktu Konfirmasi)!");
+    if (ui) ui.alert("Header Sheet '" + sheet.getName() + "' siap digunakan (Nama, Link, Kehadiran, Waktu Konfirmasi)!");
   } catch (e) {}
 }
 
 /**
- * Deteksi letak kolom secara dinamis dari baris ke-1 (tanpa tabrakan indeks)
+ * Deteksi letak kolom secara dinamis dari baris ke-1 (4 kolom: Nama, Link, Kehadiran, Waktu Konfirmasi)
  */
 function getColumnMapping(sheet) {
   const rawLastCol = sheet.getLastColumn();
@@ -175,7 +184,6 @@ function getColumnMapping(sheet) {
   let colName = -1;
   let colLink = -1;
   let colStatus = -1;
-  let colPax = -1;
   let colTime = -1;
   let colUid = -1;
 
@@ -190,14 +198,11 @@ function getColumnMapping(sheet) {
       colLink = c + 1;
     } else if (colStatus === -1 && (title.includes("hadir") || title.includes("kehadiran") || title.includes("status") || title.includes("rsvp"))) {
       colStatus = c + 1;
-    } else if (colPax === -1 && (title.includes("pax") || title.includes("jumlah") || title.includes("tamu hadir") || title.includes("orang") || title.includes("note") || title.includes("catatan") || title.includes("keterangan"))) {
-      colPax = c + 1;
     } else if (colTime === -1 && (title.includes("waktu") || title.includes("time") || title.includes("tanggal") || title.includes("konfirmasi") || title.includes("date"))) {
       colTime = c + 1;
     }
   }
 
-  // Tetapkan posisi default yang tidak saling bertabrakan jika ada header yang belum ditulis
   const used = {};
   function claim(current, preferred) {
     if (current > 0) {
@@ -214,24 +219,22 @@ function getColumnMapping(sheet) {
   colName = claim(colName, 1);
   colLink = claim(colLink, 2);
   colStatus = claim(colStatus, 3);
-  colPax = claim(colPax, 4);
-  colTime = claim(colTime, 5);
+  colTime = claim(colTime, 4);
 
-  const totalCols = Math.max(scanCols, colName, colLink, colStatus, colPax, colTime, colUid);
+  const totalCols = Math.max(scanCols, colName, colLink, colStatus, colTime, colUid);
 
   return {
     uid: colUid,
     name: colName,
     link: colLink,
     status: colStatus,
-    pax: colPax,
     time: colTime,
     totalCols: totalCols
   };
 }
 
 /**
- * Helper pembuat link undangan personal ke https://birthday-adeline.vercel.app/
+ * Helper pembuat link undangan personal ke https://birthday-adeline.riungin.my.id/
  */
 function buildPersonalLink(name, uid) {
   const base = String(BASE_URL_UNDANGAN || "").replace(/\/+$/, "");
@@ -252,7 +255,6 @@ function generateUIDAndLinks() {
     return;
   }
 
-  // Jika baris 1 ternyata sudah berisi nama tamu (user lupa membuat header), sisipkan header otomatis di baris 1
   const row1Preview = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), DEFAULT_HEADERS.length)).getValues()[0];
   if (!looksLikeHeaderRow(row1Preview)) {
     sheet.insertRowBefore(1);
@@ -270,12 +272,10 @@ function generateUIDAndLinks() {
 
   const mapping = getColumnMapping(sheet);
 
-  // Pastikan header Nama, Link, Kehadiran, Pax, Waktu Konfirmasi terisi jika masih kosong
   const headerVals = sheet.getRange(1, 1, 1, mapping.totalCols).getValues()[0];
   if (!String(headerVals[mapping.name - 1] || "").trim()) sheet.getRange(1, mapping.name).setValue("Nama");
   if (!String(headerVals[mapping.link - 1] || "").trim()) sheet.getRange(1, mapping.link).setValue("Link");
   if (!String(headerVals[mapping.status - 1] || "").trim()) sheet.getRange(1, mapping.status).setValue("Kehadiran");
-  if (!String(headerVals[mapping.pax - 1] || "").trim()) sheet.getRange(1, mapping.pax).setValue("Pax");
   if (!String(headerVals[mapping.time - 1] || "").trim()) sheet.getRange(1, mapping.time).setValue("Waktu Konfirmasi");
 
   const numRows = lastRow - 1;
@@ -327,38 +327,9 @@ function normalizeAttendance(raw) {
 }
 
 /**
- * Susun teks Pax dari payload ("1 Pax", "2 Pax", "3 Pax", "4+ Pax", atau "-")
- */
-function formatPaxFromPayload(payload, statusLabel) {
-  if (statusLabel === "Tidak Hadir") return "-";
-
-  const rawPax = payload.pax !== undefined && payload.pax !== null ? String(payload.pax).trim() : "";
-  if (rawPax) {
-    return /pax|tamu|orang/i.test(rawPax) ? rawPax : rawPax + " Pax";
-  }
-
-  const fallbackNotes = payload.notes !== undefined && payload.notes !== null ? String(payload.notes).trim() : "";
-  if (fallbackNotes && fallbackNotes !== "-") {
-    const match = fallbackNotes.match(/(\d+\+?)/);
-    if (match) return match[1] + " Pax";
-    return fallbackNotes;
-  }
-
-  return "1 Pax";
-}
-
-/**
- * Ekstrak kode nilai Pax ("1", "2", "3", "4+") dari isi sel Google Sheet
- */
-function parsePaxCode(paxCellText) {
-  const match = String(paxCellText || "").trim().match(/(\d+\+?)/);
-  return match ? match[1] : "";
-}
-
-/**
  * Handle API GET:
- * - Dengan ?uid=... : Cek data & status konfirmasi tamu tersebut (beserta Pax)
- * - Tanpa parameter : Ringkasan jumlah tamu, kehadiran, dan total Pax
+ * - Dengan ?uid=... : Cek data & status konfirmasi tamu tersebut
+ * - Tanpa parameter : Ringkasan jumlah tamu & kehadiran
  */
 function doGet(e) {
   try {
@@ -367,14 +338,13 @@ function doGet(e) {
       return jsonResponse(
         e && e.parameter && e.parameter.uid
           ? { status: "success", found: false, uid: String(e.parameter.uid).trim() }
-          : { status: "ok", totalGuests: 0, attending: 0, notAttending: 0, totalPax: 0 }
+          : { status: "ok", totalGuests: 0, attending: 0, notAttending: 0 }
       );
     }
 
     const mapping = getColumnMapping(sheet);
     const data = sheet.getRange(2, 1, sheet.getLastRow() - 1, mapping.totalCols).getValues();
 
-    // 1. Lookup tamu berdasarkan UID (cek kolom Link atau kolom UID jika ada)
     if (e && e.parameter && e.parameter.uid) {
       const targetUid = String(e.parameter.uid).trim().toLowerCase();
       for (let i = 0; i < data.length; i++) {
@@ -384,7 +354,6 @@ function doGet(e) {
 
         if ((linkUid && linkUid === targetUid) || (colUidVal && colUidVal === targetUid)) {
           const statusRaw = String(data[i][mapping.status - 1] || "").trim();
-          const paxRaw = String(data[i][mapping.pax - 1] || "").trim();
           const timeVal = data[i][mapping.time - 1];
           const attendanceCode =
             statusRaw.toLowerCase() === "hadir" ? "hadir"
@@ -397,8 +366,6 @@ function doGet(e) {
             uid: linkUid || colUidVal || String(e.parameter.uid).trim(),
             name: String(data[i][mapping.name - 1] || "").trim(),
             attendance: attendanceCode,
-            pax: attendanceCode === "hadir" ? (parsePaxCode(paxRaw) || "1") : "",
-            notes: paxRaw,
             submittedAt: timeVal instanceof Date ? timeVal.toISOString() : (timeVal ? String(timeVal) : "")
           });
         }
@@ -406,29 +373,20 @@ function doGet(e) {
       return jsonResponse({ status: "success", found: false, uid: String(e.parameter.uid).trim() });
     }
 
-    // 2. Ringkasan statistik RSVP & total Pax
     let attending = 0;
     let notAttending = 0;
-    let totalPax = 0;
 
     for (let i = 0; i < data.length; i++) {
       const st = String(data[i][mapping.status - 1] || "").trim().toLowerCase();
-      if (st === "hadir") {
-        attending++;
-        const paxCode = parsePaxCode(data[i][mapping.pax - 1]);
-        const paxNum = parseInt(paxCode, 10);
-        totalPax += isNaN(paxNum) ? 1 : paxNum;
-      } else if (st) {
-        notAttending++;
-      }
+      if (st === "hadir") attending++;
+      else if (st) notAttending++;
     }
 
     return jsonResponse({
       status: "ok",
       totalGuests: data.length,
       attending: attending,
-      notAttending: notAttending,
-      totalPax: totalPax
+      notAttending: notAttending
     });
   } catch (err) {
     return jsonResponse({ status: "error", message: err.toString() });
@@ -436,7 +394,7 @@ function doGet(e) {
 }
 
 /**
- * Handle API POST: Menerima RSVP (Nama, Hadir/Tidak, Pax, Waktu Konfirmasi)
+ * Handle API POST: Menerima RSVP (Nama, Hadir/Tidak, Waktu Konfirmasi)
  */
 function doPost(e) {
   try {
@@ -449,7 +407,6 @@ function doPost(e) {
     const name = payload.name ? String(payload.name).trim() : "";
     const invitedAs = payload.invitedAs ? String(payload.invitedAs).trim() : "";
     const statusLabel = normalizeAttendance(payload.attendance || payload.rsvpStatus);
-    const paxText = formatPaxFromPayload(payload, statusLabel);
     const now = new Date();
 
     if (!name && !uid) {
@@ -485,16 +442,14 @@ function doPost(e) {
       }
     }
 
-    // Prioritas 2: Cocokkan berdasarkan Nama
-    if (rowIndexToUpdate === -1 && lastRow >= 2) {
-      const searchNames = [name, invitedAs]
-        .map(function (n) { return n.toLowerCase(); })
-        .filter(function (n) { return n && n !== "tamu undangan"; });
-      if (searchNames.length > 0) {
+    // Prioritas 2: Cocokkan berdasarkan Nama yang diisi tamu
+    if (rowIndexToUpdate === -1 && lastRow >= 2 && name) {
+      const targetName = name.toLowerCase();
+      if (targetName !== "tamu undangan") {
         const names = sheet.getRange(2, mapping.name, lastRow - 1, 1).getDisplayValues();
         for (let i = 0; i < names.length; i++) {
           const rowName = String(names[i][0] || "").trim().toLowerCase();
-          if (searchNames.indexOf(rowName) !== -1) {
+          if (rowName === targetName) {
             rowIndexToUpdate = i + 2;
             break;
           }
@@ -510,7 +465,6 @@ function doPost(e) {
         }
       }
       sheet.getRange(rowIndexToUpdate, mapping.status).setValue(statusLabel);
-      sheet.getRange(rowIndexToUpdate, mapping.pax).setValue(paxText);
       sheet.getRange(rowIndexToUpdate, mapping.time).setValue(now);
 
       return jsonResponse({
@@ -520,12 +474,11 @@ function doPost(e) {
           uid: uid || extractUidFromLink(sheet.getRange(rowIndexToUpdate, mapping.link).getValue()),
           name: name || String(sheet.getRange(rowIndexToUpdate, mapping.name).getValue() || ""),
           attendance: statusLabel,
-          pax: paxText,
           submittedAt: now.toISOString()
         }
       });
     } else {
-      // Mode Publik: Buat baris baru otomatis dengan 5 kolom
+      // Buat baris baru dengan 4 kolom (Nama, Link, Kehadiran, Waktu Konfirmasi)
       const newUid = uid || generateRandomUID(8);
       const effectiveName = name || invitedAs || "Tamu";
       const link = buildPersonalLink(effectiveName, newUid);
@@ -536,7 +489,6 @@ function doPost(e) {
         else if (c === mapping.name) newRow.push(effectiveName);
         else if (c === mapping.link) newRow.push(link);
         else if (c === mapping.status) newRow.push(statusLabel);
-        else if (c === mapping.pax) newRow.push(paxText);
         else if (c === mapping.time) newRow.push(now);
         else newRow.push("");
       }
@@ -550,7 +502,6 @@ function doPost(e) {
           uid: newUid,
           name: effectiveName,
           attendance: statusLabel,
-          pax: paxText,
           submittedAt: now.toISOString()
         }
       });
