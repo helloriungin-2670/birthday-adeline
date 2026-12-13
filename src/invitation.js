@@ -40,7 +40,7 @@ export const content = {
   heading: {
     eyebrow: 'SWEET SEVENTEEN',
     title: 'Adeline',
-    tagline: 'A Night of Midnight & Silver',
+    tagline: '',
     honoree: 'Adeline Khansa',
   },
   nameplate: {
@@ -49,7 +49,7 @@ export const content = {
     venueName: 'Hotel Sahid Surabaya',
     venueMapUrl: 'https://maps.app.goo.gl/d8TKpG1KXrHXyL5x8',
     note: 'Merupakan kebahagiaan bagi kami apabila Anda berkenan hadir\nmerayakan momen istimewa ini bersama kami.',
-    signoff: 'Dresscode: Black & Silver · Adeline Khansa',
+    signoff: 'Dresscode: Black · Adeline Khansa',
   },
   rsvp: {
     triggerLabel: 'Konfirmasi Kehadiran',
@@ -58,7 +58,7 @@ export const content = {
     question: 'Apakah Anda akan hadir?',
     yesLabel: 'Hadir',
     noLabel: 'Tidak Hadir',
-    noteText: 'Dengan senang hati kami mengundang Anda mengenakan busana bernuansa Black & Silver.',
+    noteText: 'Dengan senang hati kami mengundang Anda mengenakan busana bernuansa Black.',
     submitLabel: 'Submit Konfirmasi',
     confirmedTitle: 'Anda sudah konfirmasi',
     changeLabel: 'Ubah',
