@@ -116,7 +116,7 @@ function ArtworkLayer({ layer }) {
             </span>
             <div className="artwork-front">
               <span
-                className={`artwork-sprite${layer.sway ? ' artwork-sway' : ''}`}
+                className={`artwork-sprite${layer.sway ? ' artwork-sway' : ''}${layer.glow ? ' artwork-glow' : ''}`}
                 style={{
                   ...atlasStyle(layer.src, layer.crop),
                   '--ornament-angle': layer.sway ? `${layer.sway}deg` : undefined,

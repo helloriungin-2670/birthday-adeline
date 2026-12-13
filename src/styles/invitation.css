@@ -125,7 +125,7 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 .heading-arch-stage {
   position: absolute;
-  top: 158px;
+  top: 148px;
   left: 50%;
   transform: translateX(-50%);
   width: 150px;
@@ -133,7 +133,7 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 4.5px;
+  gap: 3.5px;
 }
 .heading-eyebrow {
   margin: 0;
@@ -405,10 +405,16 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   filter: blur(4px);
 }
 .artwork-sway { transform-origin: 50% 96%; }
+.artwork-glow {
+  filter: drop-shadow(0 0 6px rgba(242, 247, 255, 0.72)) drop-shadow(0 0 14px rgba(208, 222, 245, 0.44));
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-popup-in-front] .artwork-sway {
     animation: ornament-sway 3.8s var(--ornament-delay) ease-in-out infinite;
     will-change: transform;
+  }
+  [data-popup-in-front] .artwork-glow {
+    animation: neon-marquee-pulse 2.8s ease-in-out infinite;
   }
 }
 @keyframes ornament-sway {
@@ -416,6 +422,14 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
   25% { transform: translate3d(0, -3px, 0) rotate(var(--ornament-angle)); }
   50% { transform: translate3d(0, -1px, 0) rotate(calc(var(--ornament-angle) * -.22)); }
   75% { transform: translate3d(0, -3.5px, 0) rotate(calc(var(--ornament-angle) * -.85)); }
+}
+@keyframes neon-marquee-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 5px rgba(242, 247, 255, 0.65)) drop-shadow(0 0 12px rgba(205, 220, 245, 0.36));
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.92)) drop-shadow(0 0 20px rgba(215, 230, 255, 0.64));
+  }
 }
 
 [data-fold="unfolding"] .scene-back,
@@ -443,6 +457,7 @@ button, input { font: inherit; -webkit-tap-highlight-color: transparent; }
 [data-fold="open"] .preview-toggle { z-index: 1; }
 [data-modal-open="true"] .preview-toggle { pointer-events: none; }
 [data-modal-open="true"] .artwork-sway,
+[data-modal-open="true"] .artwork-glow,
 [data-modal-open="true"] .music-toggle--playing::after { animation-play-state: paused; }
 .preview-toggle:focus-visible { outline-offset: -4px; }
 

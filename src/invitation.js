@@ -102,9 +102,12 @@ export const design = {
     crop: atlas.floor,
   },
   layers: [
-    // Couture 3D pop-up composition: 3-tier Black & Silver bow cake + tiara & disco balls centered,
-    // flanked cleanly on left & right by glossy black & chrome-silver balloon & white rose urns.
-    standing('adeline-couture-cake', cutouts, atlas.main, 232, 128, 0),
+    // Couture 3D pop-up composition:
+    // 1) Elevated 3-tier Black & Silver bow cake + tiara & disco balls higher toward the silver arch
+    // 2) Glowing Black & Silver neon marquee "17" standing proudly in front of the cake pedestal
+    // 3) Symmetrical glossy black & chrome-silver balloon & white rose urns framing left & right
+    standing('adeline-couture-cake', cutouts, atlas.main, 228, 78, 0),
+    standing('adeline-neon-17', cutouts, atlas.neon17, 108, 162, 0, false, undefined, true),
     standing('adeline-balloon-urn', cutouts, atlas.flowers, 84, 215, -138, false, 1.1),
     standing('adeline-balloon-urn', cutouts, atlas.flowers, 84, 215, 138, true, 1.1),
   ],

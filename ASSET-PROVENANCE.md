@@ -8,6 +8,7 @@ All visual assets were **freshly generated from scratch** in one unified monochr
 
 - **`src/assets/cutouts.webp`**:
   - `main` — Sculpted 3-tier matte-black & pearl-white couture birthday cake on a fluted antique-silver pedestal stand crowned with a faceted silver crystal tiara, flanked by mirror-silver disco balls, white garden roses, ranunculus, silver pearls, and eucalyptus (`black_silver_cake_centerpiece_clean_1797124287024.jpg`).
+  - `neon17` — Sculptural 3D jet-black & brushed-silver marquee sign displaying "17" with glowing crystal-white neon tubing, round marquee fairy bulbs, star glints, and stardust plinth (`sweet_17_neon_marquee_sign_1797125417433.jpg`).
   - `flowers` — Glossy jet-black, mirror-chrome silver, and pearl-white helium balloon bouquet rising from a fluted silver pedestal vase tied with a black satin bow, draped silver pearls, white roses, and silver eucalyptus (`sweet_17_side_ornament_1797124326799.jpg`).
   - `plate` — Horizontal scalloped matte jet-black velvet event plaque bordered by double metallic-silver & pearl filigree, crowned with a sparkling four-point diamond crystal star crest and petite lower-corner white roses (`black_silver_scalloped_plaque_1797124370698.jpg`).
   - `seal` — Tactile 3D embossed metallic platinum-silver & brushed-pewter wax seal featuring a princess crown, crystal diamond star, and rose wreath (`platinum_silver_wax_seal_1797124464186.jpg`).
